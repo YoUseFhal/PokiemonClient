@@ -21,3 +21,6 @@ button {
 button:hover {
     background-color: darkblue;
 }
+.card h2 {
+    text-transform: capitalize;
+}
