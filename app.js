@@ -3,6 +3,8 @@ const searchBtn = document.getElementById("searchBtn");
 const message = document.getElementById("message");
 const pokemonList = document.getElementById("pokemonList");
 
+const typeColors = { water: "blue", fire: "orange" };
+
 searchBtn.addEventListener("click", searchPokemon);
 
 function searchPokemon() {
@@ -16,29 +18,41 @@ function searchPokemon() {
 
     const url = "https://pokeapi.co/api/v2/pokemon/" + name;
 
-  fetch(url)
-    .then(response => {
+    fetch(url)
+        .then(response => {
 
-        if (!response.ok) {
-            throw new Error("Pokemon not found");
-        }
+            if (!response.ok) {
+                throw new Error("Pokemon not found");
+            }
 
-        return response.json();
-    })
-    .then(data => {
+            return response.json();
+        })
+        .then(data => {
 
-        console.log(data);
+            printType(data);
 
-        message.textContent = "";
+            message.textContent = "";
 
-        displayPokemon(data);
-    })
-    .catch(error => {
-        message.textContent = error.message;
+            displayPokemon(data);
+        })
+        .catch(error => {
+            message.textContent = error.message;
+        });
+}
+
+function printType(pokemon) {
+
+    pokemon.types.forEach(t => {
+        const type = t.type.name;
+        const color = typeColors[type] || "gray";
+        console.log(`%c${pokemon.name}: ${type}`, `color: ${color}`);
     });
 }
 
 function displayPokemon(pokemon) {
+
+    const type = pokemon.types[0].type.name;
+    const color = typeColors[type] || "black";
 
     pokemonList.innerHTML = `
         <div class="card">
@@ -54,7 +68,7 @@ function displayPokemon(pokemon) {
 
             <p>Weight: ${pokemon.weight / 10} kg</p>
 
-            <p>Type: ${pokemon.types[0].type.name}</p>
+            <p style="color: ${color}">Type: ${type}</p>
 
         </div>
     `;
